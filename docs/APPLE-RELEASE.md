@@ -1,4 +1,4 @@
-# Perspective Opus for iPhone and iPad
+# Perspective Opus for iPhone, iPad and Mac
 
 The Apple build uses the same Godot 4.6 simulation, renderers, audio, touch input,
 controller input, and local save data as the published Android game. The iOS
@@ -8,7 +8,22 @@ Bundle ID requested: `app.toyboxes.perspectiveopus`. Apple version 1.1.0, build 
 The owner requested a USD 1.99 one-time download. This is not yet a registered
 Apple app record or a saved Apple price.
 
-## Build
+## Local Mac build
+
+Install Godot 4.6 with its macOS export templates. Run
+`bash tools/build_macos.sh` on a Mac. Set `GODOT` to override the engine path.
+The script checks simulation parity, exports a universal app, verifies the
+ad hoc signature and both architectures, then runs the packaged input flow
+at 951 by 669 with a separate test save. It replaces the previous local
+`build/mac/PerspectiveOpus.app` after those checks pass.
+
+For the full six-movement replay, run
+`"$GODOT" --headless --path . -- --selftest=full --speed=8` from source.
+Recorded solutions stay out of the exported game. Headless checks leave
+window resizing, both renderers, audio, physical input and save restoration
+for a hands-on run. Distribution signing and store submission are separate.
+
+## iPhone and iPad build
 
 Install Xcode and the official Godot 4.6 iOS export templates. Import the project
 with the repository's Godot 4.6 executable, then run:
