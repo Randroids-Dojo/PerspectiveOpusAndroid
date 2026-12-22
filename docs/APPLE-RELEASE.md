@@ -121,3 +121,16 @@ runtime validation and genuine store screenshots.
 - The iOS 18.6 iPhone 16 Pro simulator reported x86_64 after boot, but
   SpringBoard and backboardd exited and app installation did not complete.
   There is no verified Apple simulator gameplay or screenshot from this run.
+
+## Local Mac build
+
+Run `tools/build_macos.sh` with the macOS export templates and Xcode command
+line tools installed. The build checks parity, ad hoc signing, both CPU slices
+and the packaged game flow before installing into `build/mac/PerspectiveOpus.app`.
+The staging directory is on the same volume. An existing bundle is exchanged
+atomically. A failed exchange leaves the installed build in place. The script
+fails safely on volumes without this feature.
+
+Run `python3 tools/test_install_macos.py` on macOS to exercise first install,
+replacement, failures and interruption on disposable bundles. These checks
+do not cover distribution signing, physical input or purchase restoration.

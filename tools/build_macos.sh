@@ -26,12 +26,6 @@ done
 grep -qx 'SELFTEST PASS' "$stage/flow.log"
 
 dest="$PWD/build/mac/PerspectiveOpus.app"
-if [ -e "$dest" ]; then
-    mv "$dest" "$stage/previous.app"
-fi
-if ! mv "$app" "$dest"; then
-    trap - EXIT
-    echo "Could not move the verified app. Builds preserved in $stage" >&2
-    exit 1
-fi
+/usr/bin/xcrun clang -Wall -Wextra -Werror tools/install_macos.c -o "$stage/install"
+"$stage/install" "$app" "$dest"
 echo "Verified local build at $dest"
