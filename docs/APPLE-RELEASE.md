@@ -1,4 +1,4 @@
-# Perspective Opus for iPhone and iPad
+# Perspective Opus for iPhone, iPad and Mac
 
 The Apple build uses the same Godot 4.6 simulation, renderers, audio, touch input,
 controller input, and local save data as the published Android game. The iOS
@@ -8,7 +8,39 @@ Bundle ID requested: `app.toyboxes.perspectiveopus`. Apple version 1.1.0, build 
 The owner requested a USD 1.99 one-time download. This is not yet a registered
 Apple app record or a saved Apple price.
 
-## Build
+## Local Mac build
+
+Install Godot 4.6, its macOS export templates and the Xcode Command Line Tools.
+The build and replay use the same Godot executable. To override the default
+path shown in the replay command, export `GODOT` with the full path to your
+executable before running the build.
+
+Run `bash tools/build_macos.sh` from the repository root on a Mac.
+The script checks simulation parity, exports a universal app, verifies the
+ad hoc signature and both architectures, then runs the packaged input flow
+at 951 by 669 with a separate test save.
+
+The script stages the app on the same volume as `build/mac/PerspectiveOpus.app`.
+Once all checks pass, it installs the app there, atomically swapping bundles
+if a previous build exists. If the swap fails or the volume does not support
+it, the previous build stays in place.
+
+Run `python3 tools/test_install_macos.py` on macOS to test first install,
+replacement, failures and interruptions using disposable bundles.
+
+After the build, run the full six-movement replay from the repository root.
+
+```sh
+"${GODOT:-$HOME/Applications/Godot-4.6/Godot.app/Contents/MacOS/Godot}" \
+  --headless --path . -- --selftest=full --speed=8
+```
+
+Recorded solutions stay out of the exported game. Headless checks leave
+window resizing, both renderers, audio, physical input, save restoration and
+purchase restoration for a hands-on run. Distribution signing and store
+submission are separate.
+
+## iPhone and iPad build
 
 Install Xcode and the official Godot 4.6 iOS export templates. Import the project
 with the repository's Godot 4.6 executable, then run:
