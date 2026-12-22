@@ -1,5 +1,6 @@
 """Exercise bundle promotion on a disposable Mac filesystem."""
 import os
+import select
 import shutil
 import signal
 import subprocess
@@ -71,6 +72,37 @@ static int exchange(const char *a, const char *b, unsigned flags) {
                 shutil.rmtree(self.dest)
                 self.stage.mkdir()
                 self.make_app(self.app, "new")
+
+    def test_parent_cancellation_waits_for_install(self):
+        # Exercise the build shell's EXIT cleanup and final call, without a Godot export.
+        # A pipe holds the helper just before it starts the real atomic exchange.
+        build = Path(__file__).with_name("build_macos.sh").read_text()
+        setup = build[:build.index('"$godot" --headless')]
+        promote = build[build.index('/usr/bin/xcrun clang'):].split("\n", 1)[1]
+        tools = self.root / "tools"
+        tools.mkdir()
+        dest = self.root / "build/mac/PerspectiveOpus.app"
+        dest.parent.mkdir(parents=True)
+        self.make_app(dest, "old")
+        helper = self.root / "wait-for-release"
+        helper.write_text('#!/bin/bash\necho ready\nread -r go || exit 2\nexec "$INSTALLER" "$@"\n')
+        helper.chmod(0o700)
+        script = tools / "build_macos.sh"
+        script.write_text(setup + """
+mkdir "$app"
+echo -n new > "$app/identity"
+dest="$PWD/build/mac/PerspectiveOpus.app"
+ln -s "$PWD/wait-for-release" "$stage/install"
+""" + promote)
+        with subprocess.Popen(["/bin/bash", script], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, text=True, env=dict(os.environ, INSTALLER=str(self.install))) as proc:
+            self.assertTrue(select.select([proc.stdout], [], [], 5)[0], "installer did not start")
+            self.assertEqual(proc.stdout.readline(), "ready\n")
+            proc.send_signal(signal.SIGTERM)
+            _, errors = proc.communicate("go\n", timeout=5)
+        self.assertEqual(proc.returncode, 143, errors)
+        self.assertEqual((dest / "identity").read_text(), "new")
+        self.assertFalse(list(dest.parent.glob("check.*")))
 
     def test_symlink_is_never_swapped(self):
         unrelated = self.root / "other"

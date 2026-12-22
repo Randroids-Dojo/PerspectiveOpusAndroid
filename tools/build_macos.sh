@@ -27,5 +27,11 @@ grep -qx 'SELFTEST PASS' "$stage/flow.log"
 
 dest="$PWD/build/mac/PerspectiveOpus.app"
 /usr/bin/xcrun clang -Wall -Wextra -Werror tools/install_macos.c -o "$stage/install"
+# Bash defers a trapped signal until the foreground installer finishes. Keep
+# EXIT cleanup away from the staged bundle until then, and preserve cancellation.
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 "$stage/install" "$app" "$dest"
+trap - HUP INT TERM
 echo "Verified local build at $dest"
