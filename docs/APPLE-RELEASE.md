@@ -11,7 +11,11 @@ Apple app record or a saved Apple price.
 ## Local Mac build
 
 Install Godot 4.6, its macOS export templates and the Xcode Command Line Tools.
-Run `bash tools/build_macos.sh` on a Mac. Set `GODOT` to override the engine path.
+The build and replay use the same Godot executable. To override the default
+path shown in the replay command, export `GODOT` with the full path to your
+executable before running the build.
+
+Run `bash tools/build_macos.sh` from the repository root on a Mac.
 The script checks simulation parity, exports a universal app, verifies the
 ad hoc signature and both architectures, then runs the packaged input flow
 at 951 by 669 with a separate test save.
@@ -24,8 +28,13 @@ it, the previous build stays in place.
 Run `python3 tools/test_install_macos.py` on macOS to test first install,
 replacement, failures and interruptions using disposable bundles.
 
-For the full six-movement replay, run
-`"$GODOT" --headless --path . -- --selftest=full --speed=8` from source.
+After the build, run the full six-movement replay from the repository root.
+
+```sh
+"${GODOT:-$HOME/Applications/Godot-4.6/Godot.app/Contents/MacOS/Godot}" \
+  --headless --path . -- --selftest=full --speed=8
+```
+
 Recorded solutions stay out of the exported game. Headless checks leave
 window resizing, both renderers, audio, physical input, save restoration and
 purchase restoration for a hands-on run. Distribution signing and store
