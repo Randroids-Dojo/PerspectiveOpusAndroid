@@ -12,6 +12,11 @@ app="$stage/PerspectiveOpus.app"
 "$godot" --headless --path . --script tests/parity.gd
 "$godot" --headless --path . --export-release macOS "$app"
 /usr/bin/codesign --verify --deep --strict "$app"
+category=$(/usr/bin/plutil -extract LSApplicationCategoryType raw -o - "$app/Contents/Info.plist")
+if [[ "$category" != public.app-category.puzzle-games ]]; then
+    echo "Unexpected Mac app category ($category)" >&2
+    exit 1
+fi
 name=$(/usr/bin/plutil -extract CFBundleExecutable raw -o - "$app/Contents/Info.plist")
 game="$app/Contents/MacOS/$name"
 archs=$(/usr/bin/lipo -archs "$game")
