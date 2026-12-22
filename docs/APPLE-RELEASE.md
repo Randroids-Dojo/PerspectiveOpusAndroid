@@ -10,18 +10,26 @@ Apple app record or a saved Apple price.
 
 ## Local Mac build
 
-Install Godot 4.6 with its macOS export templates. Run
-`bash tools/build_macos.sh` on a Mac. Set `GODOT` to override the engine path.
+Install Godot 4.6, its macOS export templates and the Xcode Command Line Tools.
+Run `bash tools/build_macos.sh` on a Mac. Set `GODOT` to override the engine path.
 The script checks simulation parity, exports a universal app, verifies the
 ad hoc signature and both architectures, then runs the packaged input flow
-at 951 by 669 with a separate test save. It replaces the previous local
-`build/mac/PerspectiveOpus.app` after those checks pass.
+at 951 by 669 with a separate test save.
+
+The script stages the app on the same volume as `build/mac/PerspectiveOpus.app`.
+Once all checks pass, it installs the app there, atomically swapping bundles
+if a previous build exists. If the swap fails or the volume does not support
+it, the previous build stays in place.
+
+Run `python3 tools/test_install_macos.py` on macOS to test first install,
+replacement, failures and interruptions using disposable bundles.
 
 For the full six-movement replay, run
 `"$GODOT" --headless --path . -- --selftest=full --speed=8` from source.
 Recorded solutions stay out of the exported game. Headless checks leave
-window resizing, both renderers, audio, physical input and save restoration
-for a hands-on run. Distribution signing and store submission are separate.
+window resizing, both renderers, audio, physical input, save restoration and
+purchase restoration for a hands-on run. Distribution signing and store
+submission are separate.
 
 ## iPhone and iPad build
 
@@ -121,16 +129,3 @@ runtime validation and genuine store screenshots.
 - The iOS 18.6 iPhone 16 Pro simulator reported x86_64 after boot, but
   SpringBoard and backboardd exited and app installation did not complete.
   There is no verified Apple simulator gameplay or screenshot from this run.
-
-## Local Mac build
-
-Run `tools/build_macos.sh` with the macOS export templates and Xcode command
-line tools installed. The build checks parity, ad hoc signing, both CPU slices
-and the packaged game flow before installing into `build/mac/PerspectiveOpus.app`.
-The staging directory is on the same volume. An existing bundle is exchanged
-atomically. A failed exchange leaves the installed build in place. The script
-fails safely on volumes without this feature.
-
-Run `python3 tools/test_install_macos.py` on macOS to exercise first install,
-replacement, failures and interruption on disposable bundles. These checks
-do not cover distribution signing, physical input or purchase restoration.
